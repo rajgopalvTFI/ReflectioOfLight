@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reflection of Light - Quiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f6f5ff;
+      --card-bg: #ffffff;
+      --accent: #5a6bff;
+      --accent-soft: #dde1ff;
+      --correct: #2eaf6f;
+      --wrong: #e84545;
+      --text-main: #222222;
+      --text-muted: #666666;
+      --border-soft: #e0e0f0;
+      --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.06);
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --transition-fast: 0.18s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #eef1ff 0, var(--bg) 55%);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 18px 10px 28px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 2rem;
+      letter-spacing: 0.03em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .creator {
+      margin: 6px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .creator span {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .status-bar {
+      margin-bottom: 14px;
+    }
+
+    .progress-wrapper {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px 12px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border-soft);
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    #score-display {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .progress {
+      width: 100%;
+      height: 8px;
+      background: var(--accent-soft);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #5a6bff, #9f7aea);
+      border-radius: inherit;
+      transition: width 0.25s ease-out;
+    }
+
+    main {
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 18px 18px 18px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border-soft);
+    }
+
+    #question-number {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    #question-text {
+      font-size: 1rem;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    #options-container {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .option-btn {
+      border: 1px solid #d3d6ff;
+      background: #f5f6ff;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform var(--transition-fast),
+        box-shadow var(--transition-fast), border-color var(--transition-fast),
+        background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .option-btn span.option-label {
+      font-weight: 600;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      background: #dde1ff;
+      color: #283079;
+      flex-shrink: 0;
+    }
+
+    .option-btn span.option-text {
+      flex: 1;
+    }
+
+    .option-btn:hover:not(.disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.07);
+      border-color: var(--accent);
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: #e4e7ff;
+    }
+
+    .option-btn.correct {
+      border-color: var(--correct);
+      background: #e1f6eb;
+      color: #165b37;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--wrong);
+      background: #ffe3e3;
+      color: #702020;
+    }
+
+    .option-btn.disabled {
+      opacity: 0.9;
+      cursor: default;
+    }
+
+    #feedback {
+      min-height: 22px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #feedback.correct {
+      color: var(--correct);
+    }
+
+    #feedback.wrong {
+      color: var(--wrong);
+    }
+
+    #next-btn {
+      margin-top: 4px;
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast);
+      box-shadow: 0 10px 20px rgba(90, 107, 255, 0.3);
+    }
+
+    #next-btn[disabled] {
+      opacity: 0.4;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    #next-btn:not([disabled]):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 22px rgba(90, 107, 255, 0.4);
+    }
+
+    #next-btn:not([disabled])::after {
+      content: "›";
+      font-size: 1.1rem;
+      margin-top: -1px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #result-section h2 {
+      margin-top: 0;
+      margin-bottom: 6px;
+      font-size: 1.4rem;
+    }
+
+    #final-score {
+      font-size: 0.98rem;
+      margin: 2px 0 6px;
+    }
+
+    #final-score strong {
+      color: var(--accent);
+    }
+
+    #final-message {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge-good {
+      background: #e1f6eb;
+      color: #165b37;
+    }
+
+    .badge-ok {
+      background: #fff5d6;
+      color: #8a5b00;
+    }
+
+    .badge-try {
+      background: #ffe3e3;
+      color: #702020;
+    }
+
+    #review-container {
+      max-height: 320px;
+      overflow: auto;
+      padding-right: 4px;
+      margin-bottom: 10px;
+      border-top: 1px dashed #e0e0f0;
+      padding-top: 8px;
+    }
+
+    .review-item {
+      padding: 6px 0 8px;
+      border-bottom: 1px dashed #ececff;
+      font-size: 0.87rem;
+    }
+
+    .review-item:last-child {
+      border-bottom: none;
+    }
+
+    .review-question {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .review-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 1px;
+    }
+
+    .review-label {
+      font-weight: 600;
+    }
+
+    .review-correct {
+      color: var(--correct);
+    }
+
+    .review-wrong {
+      color: var(--wrong);
+    }
+
+    #restart-btn {
+      margin-top: 4px;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--accent-soft);
+      background: #f5f6ff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition-fast),
+        border-color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    #restart-btn:hover {
+      background: #e5e7ff;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    footer {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding: 30px 16px 40px;
+      }
+
+      header h1 {
+        font-size: 2.2rem;
+      }
+
+      .card {
+        padding: 20px 22px 20px;
+      }
+
+      #question-text {
+        font-size: 1.05rem;
+      }
+
+      .option-btn {
+        padding: 11px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Reflection of Light</h1>
+      <p class="subtitle">For Grade 9, VarshaNagar MPS</p>
+      <p class="creator">Created by <span>Rajgopal V</span></p>
+    </header>
+
+    <div class="status-bar">
+      <div class="progress-wrapper">
+        <div class="progress-label">
+          <span id="question-counter">Question 1 of …</span>
+          <span id="score-display">Score: 0</span>
+        </div>
+        <div class="progress">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <main id="quiz-main">
+      <div id="question-card" class="card">
+        <div id="question-number"></div>
+        <div id="question-text"></div>
+        <div id="options-container"></div>
+        <div id="feedback"></div>
+        <button id="next-btn" disabled>Next Question</button>
+      </div>
+    </main>
+
+    <section id="result-section" class="card hidden">
+      <h2>Quiz Results</h2>
+      <p id="final-score"></p>
+      <p id="final-message"></p>
+      <div id="review-container"></div>
+      <button id="restart-btn">Play Again</button>
+    </section>
+
+    <footer>
+      Reflection of Light Quiz • Grade 9 • VarshaNagar MPS
+    </footer>
+  </div>
+
+  <script>
+    /* ========= QUIZ DATA (generated from your sheet) ========= */
+    const quizData = [
+      {
+        "question": "For a plane mirror, how does the perpendicular distance of the image from the mirror compare to that of the object?",
+        "options": [
+          "This phenomenon is called lateral inversion.",
+          "The image is real, inverted, and magnified (larger than the object).",
+          "The perpendicular distance of the image from the mirror is equal to the perpendicular distance of the object from the mirror.",
+          "The object is always kept on the left of the mirror."
+        ],
+        "correctIndex": 2
+      },
+      {
+        "question": "What is the size of the image formed by a plane mirror compared to the size of the object?",
+        "options": [
+          "The image is real, inverted, and magnified (larger than the object).",
+          "The image formed by a plane mirror is of the same size as the source object.",
+          "The image formed is always diminished (smaller than the object).",
+          "The image is formed at the centre of curvature."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "What is the phenomenon where the image of a word in a plane mirror appears reversed, with its left and right sides interchanged?",
+        "options": [
+          "The perpendicular distance of the image from the mirror is equal to the perpendicular distance of the object from the mirror.",
+          "The image is formed at the centre of curvature.",
+          "This phenomenon is called lateral inversion.",
+          "The reflected ray traces the same path back."
+        ],
+        "correctIndex": 2
+      },
+      {
+        "question": "What is the formula to calculate the number of images (n) formed when two plane mirrors are placed at an angle (A) to each other?",
+        "options": [
+          "The radius of curvature (R).",
+          "The distance between the mirrors and the object.",
+          "The object is always kept on the left of the mirror.",
+          "n = (360°/A) - 1"
+        ],
+        "correctIndex": 3
+      },
+      {
+        "question": "To see the full image of a person standing in front of a plane mirror, what fraction of the person's height should the height of the mirror be?",
+        "options": [
+          "half",
+          "equal to the person’s height",
+          "twice the person’s height",
+          "one-third of the person’s height"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "question": "If a person is standing at a distance (d) in front of a plane mirror, what is the distance between the person and their image?",
+        "options": [
+          "2d",
+          "d",
+          "d/2",
+          "d + 1"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "question": "What is the angle between the incident ray and the mirror surface called?",
+        "options": [
+          "Angle of refraction",
+          "Angle of deviation",
+          "Angle of reflection",
+          "It is measured from the normal, not from the mirror surface."
+        ],
+        "correctIndex": 3
+      },
+      {
+        "question": "What is the angle between the reflected ray and the normal to the reflecting surface at the point of incidence called?",
+        "options": [
+          "Angle of incidence",
+          "Angle of reflection",
+          "Angle of refraction",
+          "Angle of deviation"
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "According to the laws of reflection, how does the angle of incidence compare with the angle of reflection?",
+        "options": [
+          "Angle of incidence is always greater than the angle of reflection.",
+          "Angle of incidence is always smaller than the angle of reflection.",
+          "Angle of incidence is equal to the angle of reflection.",
+          "They are not related."
+        ],
+        "correctIndex": 2
+      },
+      {
+        "question": "In the laws of reflection, how are the incident ray, reflected ray, and the normal at the point of incidence related in terms of a plane?",
+        "options": [
+          "They all lie in the same plane.",
+          "They lie in three different planes.",
+          "Only the incident and reflected rays lie in the same plane.",
+          "Only the normal and reflected ray lie in the same plane."
+        ],
+        "correctIndex": 0
+      },
+      {
+        "question": "When does regular reflection occur?",
+        "options": [
+          "When light falls on a smooth and polished surface.",
+          "When light falls on an irregular and uneven surface.",
+          "When light passes through a transparent medium.",
+          "When light is absorbed by a surface."
+        ],
+        "correctIndex": 0
+      },
+      {
+        "question": "When does irregular (diffused) reflection occur?",
+        "options": [
+          "When light falls on a smooth and polished surface.",
+          "When light falls on an irregular and uneven surface.",
+          "When light passes through a lens.",
+          "When light is completely absorbed."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "What is a surface called, which reflects most of the light falling on it?",
+        "options": [
+          "A transparent surface.",
+          "A translucent surface.",
+          "A reflecting surface.",
+          "An opaque surface."
+        ],
+        "correctIndex": 3
+      },
+      {
+        "question": "What is the term for the surface of a mirror just at the inside of its spherical part?",
+        "options": [
+          "The vertex of the mirror.",
+          "The centre of curvature.",
+          "The pole of the mirror.",
+          "The principal axis."
+        ],
+        "correctIndex": 2
+      },
+      {
+        "question": "What name is given to the centre of the sphere of which the mirror is a part?",
+        "options": [
+          "The pole (P) of the mirror.",
+          "The centre of curvature (C).",
+          "The principal focus (F).",
+          "The radius of curvature (R)."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "What is the term for the straight line passing through the centre of curvature and the pole of the mirror?",
+        "options": [
+          "The principal axis.",
+          "The normal to the mirror.",
+          "The radius of curvature.",
+          "The optical axis."
+        ],
+        "correctIndex": 0
+      },
+      {
+        "question": "What is the distance between the pole (P) and the centre of curvature (C) of a spherical mirror called?",
+        "options": [
+          "The focal length (f).",
+          "The radius of curvature (R).",
+          "The aperture of the mirror.",
+          "The optical distance."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "What is a concave mirror?",
+        "options": [
+          "A mirror whose reflecting surface is curved outward.",
+          "A mirror whose reflecting surface is curved inward and is a part of the inside of a sphere.",
+          "A mirror that forms only virtual images.",
+          "A mirror used only in car headlights."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "What is a convex mirror?",
+        "options": [
+          "A mirror whose reflecting surface is curved inward (like the inside of a sphere).",
+          "A mirror whose reflecting surface is flat and smooth.",
+          "A mirror whose reflecting surface is curved outward and is a part of the outside of a sphere.",
+          "A mirror that produces only real images."
+        ],
+        "correctIndex": 2
+      },
+      {
+        "question": "In a concave mirror, where is the principal focus (F) located?",
+        "options": [
+          "At the centre of curvature (C).",
+          "At the pole (P).",
+          "At the intersection of the incident ray and the mirror surface.",
+          "On the principal axis, where parallel rays meet after reflection."
+        ],
+        "correctIndex": 3
+      },
+      {
+        "question": "In a convex mirror, how is the principal focus defined?",
+        "options": [
+          "It is the point where the reflected rays actually meet.",
+          "It is the point from which the reflected rays appear to come after reflection when parallel rays fall on the mirror.",
+          "It is the point on the surface of the mirror.",
+          "It is the centre of curvature."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "What is the relation between the focal length (f) and radius of curvature (R) of a spherical mirror?",
+        "options": [
+          "f = 2R",
+          "f = R/2",
+          "f = R",
+          "f = R^2"
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "In the sign convention for spherical mirrors, what is the sign of the focal length (f) for a concave mirror?",
+        "options": [
+          "Positive",
+          "Negative",
+          "Zero",
+          "It depends on the position of the object."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "In the sign convention for spherical mirrors, what is the sign of the focal length (f) for a convex mirror?",
+        "options": [
+          "Positive",
+          "Negative",
+          "Zero",
+          "It is always equal to the radius of curvature."
+        ],
+        "correctIndex": 0
+      },
+      {
+        "question": "What type of image is formed by a concave mirror when the object is placed between the pole (P) and the focus (F)?",
+        "options": [
+          "Real, inverted, and enlarged.",
+          "Virtual, erect, and enlarged.",
+          "Real, inverted, and diminished.",
+          "Real and at infinity."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "What type of image is formed by a concave mirror when the object is placed beyond the centre of curvature (C)?",
+        "options": [
+          "Virtual, erect, and enlarged.",
+          "Real, inverted, and diminished.",
+          "Real, inverted, and of the same size.",
+          "Virtual and at infinity."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "What type of image is formed by a convex mirror for any position of the object?",
+        "options": [
+          "Real, inverted, and enlarged.",
+          "Virtual, erect, and always diminished.",
+          "Real, erect, and diminished.",
+          "Virtual, inverted, and enlarged."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "What type of image is formed by a concave mirror when the object is placed at the centre of curvature (C)?",
+        "options": [
+          "Real, inverted, and of the same size as the object.",
+          "Real, inverted, and highly magnified.",
+          "Virtual, erect, and diminished.",
+          "Virtual and at infinity."
+        ],
+        "correctIndex": 0
+      },
+      {
+        "question": "What type of mirror is used as a shaving mirror to get an enlarged image of the face?",
+        "options": [
+          "Plane mirror",
+          "Concave mirror",
+          "Convex mirror",
+          "Parabolic mirror"
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "Which type of mirror is commonly used as a rear-view mirror in vehicles?",
+        "options": [
+          "Concave mirror",
+          "Plane mirror",
+          "Convex mirror",
+          "Parabolic mirror"
+        ],
+        "correctIndex": 2
+      },
+      {
+        "question": "Which mirror is used as a reflector in a torch or automobile headlight to get a parallel beam of light?",
+        "options": [
+          "Convex mirror",
+          "Plane mirror",
+          "Concave mirror",
+          "Cylindrical mirror"
+        ],
+        "correctIndex": 2
+      },
+      {
+        "question": "Which type of mirror is used in solar cookers to concentrate sunlight at a point?",
+        "options": [
+          "Convex mirror",
+          "Concave mirror",
+          "Plane mirror",
+          "Parabolic convex mirror"
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "In a spherical mirror, where is the image formed when the object is placed at infinity in front of a concave mirror?",
+        "options": [
+          "At the focus (F), real and inverted.",
+          "At the centre of curvature (C).",
+          "At the pole (P), virtual and erect.",
+          "Between F and P, diminished."
+        ],
+        "correctIndex": 0
+      },
+      {
+        "question": "Where is the image formed when an object is placed at infinity in front of a convex mirror?",
+        "options": [
+          "At the focus (F), real and inverted.",
+          "At the centre of curvature (C).",
+          "Behind the mirror, at the focus (F), virtual and diminished.",
+          "At the pole (P), real and inverted."
+        ],
+        "correctIndex": 2
+      },
+      {
+        "question": "How is the magnification (M) defined in terms of image height (h₂) and object height (h₁)?",
+        "options": [
+          "M = h₁ / h₂",
+          "M = h₂ / h₁",
+          "M = h₁ + h₂",
+          "M = h₂ - h₁"
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "How is the magnification (M) related to image distance (v) and object distance (u)?",
+        "options": [
+          "M = u / v",
+          "M = v / u",
+          "M = u + v",
+          "M = u - v"
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "If the magnification (M) is positive, what type of image is formed?",
+        "options": [
+          "Real and inverted",
+          "Real and erect",
+          "Virtual and inverted",
+          "Virtual and erect"
+        ],
+        "correctIndex": 3
+      },
+      {
+        "question": "If the magnification (M) is negative, what type of image is formed?",
+        "options": [
+          "Real and inverted",
+          "Real and erect",
+          "Virtual and erect",
+          "Virtual and inverted"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "question": "In the mirror formula 1/f = 1/v + 1/u, what does 'f' represent?",
+        "options": [
+          "Focal length of the mirror",
+          "Image distance from the mirror",
+          "Object distance from the mirror",
+          "Radius of curvature of the mirror"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "question": "What is the mirror formula, which relates object distance (u), image distance (v), and focal length (f)?",
+        "options": [
+          "1/f = 1/u + 1/v",
+          "1/f = 1/v + 1/u",
+          "f = u + v",
+          "f = uv"
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "For an object kept at a distance ‘u’ from a concave mirror, what is the sign of ‘u’ according to the sign convention?",
+        "options": [
+          "Positive, since the object is kept on the left of the mirror.",
+          "Negative, since the object is kept in front of the mirror along the principal axis.",
+          "Zero, since the object is at infinity.",
+          "It depends on the nature of the image formed."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "For the image distance (v) in front of a concave mirror (real image), what sign is used according to the sign convention?",
+        "options": [
+          "Positive, since it is in front of the mirror.",
+          "Negative, since it is measured opposite to the direction of the incident light.",
+          "Zero, as the image is on the mirror surface.",
+          "It has no sign."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "For a convex mirror, what is the sign of the image distance (v) when the image is formed behind the mirror?",
+        "options": [
+          "Positive, since it is measured in the direction of the incident light.",
+          "Negative, since it is behind the mirror.",
+          "Zero, since the image is virtual.",
+          "It always equals the focal length."
+        ],
+        "correctIndex": 0
+      },
+      {
+        "question": "When the object is placed very close to a concave mirror (between the pole P and focus F), what is the nature of the image formed?",
+        "options": [
+          "Real, inverted, and enlarged.",
+          "Virtual, erect, and enlarged.",
+          "Real, inverted, and diminished.",
+          "Virtual, inverted, and enlarged."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "When the object is placed between the focus (F) and centre of curvature (C) of a concave mirror, how is the image formed?",
+        "options": [
+          "Between F and P, virtual and erect.",
+          "Beyond C, real, inverted, and enlarged.",
+          "At F, real and inverted.",
+          "At C, real and same size."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "What type of image is formed by a convex mirror when the object is at infinity?",
+        "options": [
+          "Real, inverted, and enlarged image at C.",
+          "Virtual, erect, and highly enlarged image.",
+          "Virtual, erect, and highly diminished image at F behind the mirror.",
+          "Real, inverted, and diminished at F."
+        ],
+        "correctIndex": 2
+      },
+      {
+        "question": "What type of image is formed in a convex mirror, when the object is between infinity and the pole (P)?",
+        "options": [
+          "Real, inverted, and highly magnified image.",
+          "Virtual, erect, and diminished image between F and P, behind the mirror.",
+          "Real and inverted image between C and F.",
+          "Virtual and inverted image at C."
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "Which type of mirror is used by dentists to observe a magnified image of the patient’s tooth?",
+        "options": [
+          "Plane mirror",
+          "Convex mirror",
+          "Concave mirror",
+          "Cylindrical mirror"
+        ],
+        "correctIndex": 2
+      },
+      {
+        "question": "Which type of mirror is used in dressing tables to see an image of the same size as the object?",
+        "options": [
+          "Plane mirror",
+          "Concave mirror",
+          "Convex mirror",
+          "Parabolic mirror"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "question": "Which mirror is used in security mirrors placed at shops and on roads at intersections to get a wider field of view?",
+        "options": [
+          "Concave mirror",
+          "Convex mirror",
+          "Plane mirror",
+          "Parabolic mirror"
+        ],
+        "correctIndex": 1
+      },
+      {
+        "question": "What is true about the image formed by a plane mirror in terms of orientation?",
+        "options": [
+          "It is inverted vertically.",
+          "It is inverted horizontally and vertically.",
+          "It is erect but laterally inverted (left-right reversed).",
+          "It is rotated by 90°."
+        ],
+        "correctIndex": 2
+      },
+      {
+        "question": "How does the distance of the image from a plane mirror compare to the distance of the object from the mirror?",
+        "options": [
+          "The image is always closer to the mirror than the object.",
+          "The distance of the image and the object from the mirror is always equal.",
+          "The image is always farther from the mirror than the object.",
+          "The image is formed at infinity."
+        ],
+        "correctIndex": 1
+      }
+    ];
+
+    /* ========= QUIZ LOGIC ========= */
+
+    const questionNumberEl = document.getElementById("question-number");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("next-btn");
+    const progressBar = document.getElementById("progress-bar");
+    const questionCounterEl = document.getElementById("question-counter");
+    const scoreDisplayEl = document.getElementById("score-display");
+    const quizMainEl = document.getElementById("quiz-main");
+    const resultSectionEl = document.getElementById("result-section");
+    const finalScoreEl = document.getElementById("final-score");
+    const finalMessageEl = document.getElementById("final-message");
+    const reviewContainerEl = document.getElementById("review-container");
+    const restartBtn = document.getElementById("restart-btn");
+
+    let currentIndex = 0;
+    let score = 0;
+    let userAnswers = new Array(quizData.length).fill(null);
+
+    function updateProgress() {
+      const total = quizData.length;
+      const current = currentIndex + 1;
+      const percent = (current / total) * 100;
+      progressBar.style.width = percent + "%";
+      questionCounterEl.textContent = `Question ${current} of ${total}`;
+      scoreDisplayEl.textContent = `Score: ${score}`;
+    }
+
+    function clearFeedback() {
+      feedbackEl.textContent = "";
+      feedbackEl.classList.remove("correct", "wrong");
+    }
+
+    function loadQuestion() {
+      const qData = quizData[currentIndex];
+      questionNumberEl.textContent = `Q${currentIndex + 1}`;
+      questionTextEl.textContent = qData.question;
+      optionsContainer.innerHTML = "";
+      clearFeedback();
+      nextBtn.disabled = true;
+      nextBtn.textContent =
+        currentIndex === quizData.length - 1 ? "Finish Quiz" : "Next Question";
+
+      const labels = ["A", "B", "C", "D"];
+
+      qData.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.dataset.index = idx;
+
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "option-label";
+        labelSpan.textContent = labels[idx];
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "option-text";
+        textSpan.textContent = optText;
+
+        btn.appendChild(labelSpan);
+        btn.appendChild(textSpan);
+
+        btn.addEventListener("click", () => handleOptionClick(idx));
+
+        optionsContainer.appendChild(btn);
+      });
+
+      updateProgress();
+    }
+
+    function handleOptionClick(selectedIndex) {
+      if (userAnswers[currentIndex] !== null) {
+        return; // already answered
+      }
+
+      userAnswers[currentIndex] = selectedIndex;
+      const qData = quizData[currentIndex];
+      const correctIndex = qData.correctIndex;
+
+      const buttons = optionsContainer.querySelectorAll(".option-btn");
+      buttons.forEach((btn) => {
+        const idx = parseInt(btn.dataset.index, 10);
+        btn.classList.add("disabled");
+        btn.disabled = true;
+        if (idx === selectedIndex) {
+          btn.classList.add("selected");
+        }
+        if (idx === correctIndex && selectedIndex === correctIndex) {
+          btn.classList.add("correct");
+        } else if (idx === selectedIndex && selectedIndex !== correctIndex) {
+          btn.classList.add("wrong");
+        }
+      });
+
+      if (selectedIndex === correctIndex) {
+        score++;
+        feedbackEl.textContent = "Correct! 🎉";
+        feedbackEl.classList.add("correct");
+        feedbackEl.classList.remove("wrong");
+      } else {
+        feedbackEl.textContent =
+          "Incorrect. The correct answer will be shown in the review at the end.";
+        feedbackEl.classList.add("wrong");
+        feedbackEl.classList.remove("correct");
+      }
+
+      scoreDisplayEl.textContent = `Score: ${score}`;
+      nextBtn.disabled = false;
+    }
+
+    function showResults() {
+      quizMainEl.classList.add("hidden");
+      resultSectionEl.classList.remove("hidden");
+
+      const total = quizData.length;
+      const percent = Math.round((score / total) * 100);
+
+      finalScoreEl.innerHTML = `You scored <strong>${score}</strong> out of <strong>${total}</strong> (${percent}%).`;
+
+      let message = "";
+      let badgeClass = "badge-try";
+
+      if (percent >= 80) {
+        message = "Excellent work! You have understood the topic very well. 🌟";
+        badgeClass = "badge-good";
+      } else if (percent >= 50) {
+        message = "Good attempt! Revise the questions you missed and try again. 💪";
+        badgeClass = "badge-ok";
+      } else {
+        message =
+          "It's okay to make mistakes. Review the topic and play the quiz again to improve. 📚";
+        badgeClass = "badge-try";
+      }
+
+      finalMessageEl.innerHTML =
+        `<span class="badge ${badgeClass}">Reflection of Light</span> ` +
+        message;
+
+      // Build detailed review
+      reviewContainerEl.innerHTML = "";
+      quizData.forEach((q, idx) => {
+        const userIdx = userAnswers[idx];
+        const correctIdx = q.correctIndex;
+
+        const item = document.createElement("div");
+        item.className = "review-item";
+
+        const qEl = document.createElement("div");
+        qEl.className = "review-question";
+        qEl.textContent = `Q${idx + 1}. ${q.question}`;
+        item.appendChild(qEl);
+
+        const userRow = document.createElement("div");
+        userRow.className = "review-row";
+
+        const userLabel = document.createElement("span");
+        userLabel.className = "review-label";
+        userLabel.textContent = "Your answer: ";
+
+        const userText = document.createElement("span");
+        if (userIdx === null) {
+          userText.textContent = "Not answered";
+          userText.classList.add("review-wrong");
+        } else {
+          userText.textContent = q.options[userIdx];
+          if (userIdx === correctIdx) {
+            userText.classList.add("review-correct");
+          } else {
+            userText.classList.add("review-wrong");
+          }
+        }
+
+        userRow.appendChild(userLabel);
+        userRow.appendChild(userText);
+        item.appendChild(userRow);
+
+        const correctRow = document.createElement("div");
+        correctRow.className = "review-row";
+
+        const correctLabel = document.createElement("span");
+        correctLabel.className = "review-label";
+        correctLabel.textContent = "Correct answer: ";
+
+        const correctText = document.createElement("span");
+        correctText.textContent = q.options[correctIdx];
+        correctText.classList.add("review-correct");
+
+        correctRow.appendChild(correctLabel);
+        correctRow.appendChild(correctText);
+        item.appendChild(correctRow);
+
+        reviewContainerEl.appendChild(item);
+      });
+    }
+
+    function goToNextQuestion() {
+      if (currentIndex === quizData.length - 1) {
+        showResults();
+      } else {
+        currentIndex++;
+        loadQuestion();
+      }
+    }
+
+    function restartQuiz() {
+      currentIndex = 0;
+      score = 0;
+      userAnswers = new Array(quizData.length).fill(null);
+      quizMainEl.classList.remove("hidden");
+      resultSectionEl.classList.add("hidden");
+      loadQuestion();
+    }
+
+    nextBtn.addEventListener("click", goToNextQuestion);
+    restartBtn.addEventListener("click", restartQuiz);
+
+    // Initialise quiz on page load
+    loadQuestion();
+  </script>
+</body>
+</html>
